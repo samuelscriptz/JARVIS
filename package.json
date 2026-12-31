@@ -1,0 +1,21 @@
+{
+  "name": "jarvis-desktop",
+  "version": "2.0.0",
+  "description": "J.A.R.V.I.S. Desktop Assistant - Holographic AI Command Interface",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron ."
+  },
+  "keywords": [
+    "jarvis",
+    "ai",
+    "electron",
+    "voice-assistant"
+  ],
+  "author": "J.A.R.V.I.S. Core",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^34.2.0"
+  }
+}

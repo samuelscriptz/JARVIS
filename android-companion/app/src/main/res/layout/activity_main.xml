@@ -1,0 +1,361 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootHud"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#000000"
+    android:padding="16dp">
+
+    <!-- Top Diegetic HUD Bar: Brand + Pair + Master 24/7 Power -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/bg_hud_panel"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="8dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:text="J.A.R.V.I.S. // MK-VII"
+                android:textColor="#00E5FF"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.08" />
+
+            <TextView
+                android:id="@+id/tvLinkBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:text="POWER OFF"
+                android:textColor="#94A3B8"
+                android:textSize="10sp"
+                android:letterSpacing="0.06" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnTogglePairing"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="0dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_hud_button_outline"
+            app:backgroundTint="@null"
+            android:fontFamily="monospace"
+            android:text="PAIR"
+            android:textColor="#00E5FF"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/switchMasterPower"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="monospace"
+            android:text="24/7"
+            android:textColor="#E2E8F0"
+            android:textSize="11sp"
+            app:thumbTint="#00E5FF"
+            app:trackTint="#0F172A"
+            app:trackDecorationTint="#164E63" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center_horizontal">
+
+            <!-- Centerpiece Stark Arc Reactor Core -->
+            <com.jarvis.companion.ui.OrbView
+                android:id="@+id/orbView"
+                android:layout_width="210dp"
+                android:layout_height="210dp"
+                android:layout_marginTop="10dp" />
+
+            <TextView
+                android:id="@+id/tvStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:fontFamily="monospace"
+                android:text="COMPANION OFF"
+                android:textColor="#E2E8F0"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.08"
+                android:layout_marginBottom="10dp" />
+
+            <Button
+                android:id="@+id/btnStopRinging"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginBottom="12dp"
+                android:visibility="gone"
+                android:background="@drawable/bg_hud_button_danger"
+                app:backgroundTint="@null"
+                android:fontFamily="monospace"
+                android:text="SILENCE / STOP RINGING"
+                android:textColor="#FF3B5C"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.08" />
+
+            <!-- Laptop Core Telemetry HUD Panel -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_hud_panel"
+                android:layout_marginBottom="10dp"
+                android:padding="14dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="monospace"
+                        android:text="CORE TELEMETRY"
+                        android:textColor="#00E5FF"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.08" />
+
+                    <Button
+                        android:id="@+id/btnRefreshHud"
+                        android:layout_width="wrap_content"
+                        android:layout_height="28dp"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="0dp"
+                        android:background="@drawable/bg_hud_button_outline"
+                        app:backgroundTint="@null"
+                        android:fontFamily="monospace"
+                        android:text="SYNC"
+                        android:textColor="#00E5FF"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvDesktopTelemetry"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:fontFamily="monospace"
+                    android:text="AWAITING TELEMETRY UPLINK..."
+                    android:textColor="#CBD5E1"
+                    android:textSize="12sp"
+                    android:lineSpacingExtra="4dp" />
+            </LinearLayout>
+
+            <!-- Mission Queue / Pending Tasks HUD Panel -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_hud_panel_amber"
+                android:layout_marginBottom="10dp"
+                android:padding="14dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="monospace"
+                        android:text="MISSION QUEUE"
+                        android:textColor="#FFB300"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.08" />
+
+                    <Button
+                        android:id="@+id/btnRunBriefing"
+                        android:layout_width="wrap_content"
+                        android:layout_height="28dp"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="0dp"
+                        android:background="@drawable/bg_hud_button_outline"
+                        app:backgroundTint="@null"
+                        android:fontFamily="monospace"
+                        android:text="BRIEFING"
+                        android:textColor="#FFB300"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvTasksSummary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:fontFamily="monospace"
+                    android:text="NO SYNCED MISSIONS."
+                    android:textColor="#CBD5E1"
+                    android:textSize="12sp"
+                    android:lineSpacingExtra="4dp" />
+            </LinearLayout>
+
+            <!-- Collapsible Pairing & Endpoint Bootstrap Panel -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardPairing"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:visibility="gone"
+                app:cardBackgroundColor="#050C17"
+                app:strokeColor="#00E5FF"
+                app:strokeWidth="1dp"
+                app:cardCornerRadius="8dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:text="UPLINK PAIRING (TAILSCALE / LAN)"
+                        android:textColor="#00E5FF"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.06" />
+
+                    <Button
+                        android:id="@+id/btnScanQr"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_hud_button_primary"
+                        app:backgroundTint="@null"
+                        android:fontFamily="monospace"
+                        android:text="SCAN QR FROM DESKTOP"
+                        android:textColor="#00E5FF"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/etServerUrl"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:padding="10dp"
+                        android:background="@drawable/bg_hud_input"
+                        android:fontFamily="monospace"
+                        android:hint="Desktop URL (auto-probed)"
+                        android:textColor="#E2E8F0"
+                        android:textColorHint="#475569"
+                        android:textSize="12sp" />
+
+                    <EditText
+                        android:id="@+id/etPairingToken"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:padding="10dp"
+                        android:background="@drawable/bg_hud_input"
+                        android:fontFamily="monospace"
+                        android:hint="Pairing Token"
+                        android:textColor="#E2E8F0"
+                        android:textColorHint="#475569"
+                        android:textSize="12sp" />
+
+                    <EditText
+                        android:id="@+id/etPairingCode"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:padding="10dp"
+                        android:background="@drawable/bg_hud_input"
+                        android:fontFamily="monospace"
+                        android:hint="6-digit Pairing Code"
+                        android:inputType="number"
+                        android:textColor="#E2E8F0"
+                        android:textColorHint="#475569"
+                        android:textSize="12sp" />
+
+                    <Button
+                        android:id="@+id/btnPairAndConnect"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_hud_button_primary"
+                        app:backgroundTint="@null"
+                        android:fontFamily="monospace"
+                        android:text="PAIR &amp; ACTIVATE 24/7 LINK"
+                        android:textColor="#00E5FF"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btnBleBeacon"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/bg_hud_button_outline"
+                        app:backgroundTint="@null"
+                        android:fontFamily="monospace"
+                        android:text="START BLE PROXIMITY BEACON"
+                        android:textColor="#94A3B8"
+                        android:textSize="11sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Bottom Command Deck Button -->
+    <Button
+        android:id="@+id/btnOpenChat"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_hud_button_primary"
+        app:backgroundTint="@null"
+        android:fontFamily="monospace"
+        android:text="VOICE / TERMINAL COMMS"
+        android:textColor="#00E5FF"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.06" />
+
+</LinearLayout>

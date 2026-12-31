@@ -1,0 +1,40 @@
+# Secrets & runtime state
+.env
+*.dpapi
+*.pem
+*.key
+memory.json
+chat_history.json
+tasks.json
+business_state.json
+autonomous_logs.json
+settings.json
+workspace/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.gesture_deps/
+.local_ai_deps/
+
+# Node / Electron
+node_modules/
+electron.zip
+electron_temp.zip
+
+# Local agent / tool caches
+.agents/
+.claude/
+agent/
+
+# Android Studio / Gradle
+android-companion/.gradle/
+android-companion/build/
+android-companion/app/build/
+android-companion/local.properties
+android-companion/.idea/
+
+# Logs
+*.log

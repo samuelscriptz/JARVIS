@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>J.A.R.V.I.S. // Stark Industries Core</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- Marked.js for fast client-side markdown parsing -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <!-- QR Code generator for Android Companion pairing -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="wake_dsp.js"></script>
+</head>
+<body>
+
+  <!-- Custom Frameless Titlebar -->
+  <header class="titlebar">
+    <div class="brand-badge">
+      <svg class="brand-logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+        <polyline points="2 17 12 22 22 17"></polyline>
+        <polyline points="2 12 12 17 22 12"></polyline>
+      </svg>
+      <span>J.A.R.V.I.S. <span style="font-size: 10px; color: var(--gold);">v2.0</span></span>
+    </div>
+
+    <div class="titlebar-center" id="hudClock">
+      INITIALIZING TELEMETRY...
+    </div>
+
+    <div class="window-controls">
+      <button class="win-btn" id="minBtn" title="Minimize">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      </button>
+      <button class="win-btn" id="maxBtn" title="Maximize">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect></svg>
+      </button>
+      <button class="win-btn close-btn" id="closeBtn" title="Close">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-container">
+    
+    <!-- Left Sidebar / Telemetry HUD -->
+    <aside class="hud-sidebar">
+      
+      <!-- Voice & Audio Control Box -->
+      <div class="audio-controls-box">
+        <div class="section-title">Audio & Voice Engine</div>
+        
+        <div class="control-toggle">
+          <span>Spoken Voice (TTS)</span>
+          <label class="switch">
+            <input type="checkbox" id="ttsToggle" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="control-toggle">
+          <span>Continuous Speech Loop</span>
+          <label class="switch">
+            <input type="checkbox" id="voiceLoopToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="control-toggle">
+          <span>Wake Word ("Hey Jarvis")</span>
+          <label class="switch">
+            <input type="checkbox" id="wakeWordToggle" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="control-toggle">
+          <span>Double-Clap Trigger</span>
+          <label class="switch">
+            <input type="checkbox" id="doubleClapToggle" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="control-toggle speed-control">
+          <span>Speaking Speed</span>
+          <div class="speed-slider-group">
+            <input type="range" id="speedSlider" min="120" max="280" value="200" step="10" class="speed-slider">
+            <span class="speed-value" id="speedValue">200</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Local Model Selector (Low -> High RAM) -->
+      <div class="audio-controls-box model-selector-box" id="modelSelectorBox">
+        <div class="section-title">
+          <span>Local AI Model</span>
+          <span style="font-size: 9px; color: var(--cyan);">LOW → HIGH</span>
+        </div>
+        <div class="model-select-row">
+          <select id="ollamaModelSelect" class="model-select" title="Choose local Ollama model (sorted lowest RAM to highest)">
+            <option value="">Loading models...</option>
+          </select>
+          <button type="button" class="model-refresh-btn" id="refreshModelsBtn" title="Refresh installed Ollama models">↻</button>
+        </div>
+        <div class="model-meta" id="ollamaModelMeta">keep_alive: 60s · ctx: 2048</div>
+      </div>
+
+      <!-- Subsystems Health Telemetry -->
+      <div>
+        <div class="section-title">Subsystem Telemetry</div>
+        <div class="telemetry-grid" id="telemetryGrid">
+          <div class="telemetry-row">
+            <span class="telemetry-label" id="label-ollama">Ollama (qwen2.5:7b)</span>
+            <span class="telemetry-pill offline" id="pill-gemini"><span class="telemetry-dot"></span>CHECKING</span>
+          </div>
+          <div class="telemetry-row" id="row-cloud-backup">
+            <span class="telemetry-label">Cloud LLMs</span>
+            <span class="telemetry-pill offline" id="pill-groq"><span class="telemetry-dot"></span>LOCAL ONLY</span>
+          </div>
+          <div class="telemetry-row">
+            <span class="telemetry-label">Web Search (Tavily)</span>
+            <span class="telemetry-pill online" id="pill-tavily"><span class="telemetry-dot"></span>ONLINE</span>
+          </div>
+          <div class="telemetry-row">
+            <span class="telemetry-label">Desktop Voice TTS</span>
+            <span class="telemetry-pill online" id="pill-voice"><span class="telemetry-dot"></span>ONLINE</span>
+          </div>
+          <div class="telemetry-row">
+            <span class="telemetry-label">GitHub Integration</span>
+            <span class="telemetry-pill online" id="pill-github"><span class="telemetry-dot"></span>ONLINE</span>
+          </div>
+          <div class="telemetry-row">
+            <span class="telemetry-label">Autonomous Executive</span>
+            <span class="telemetry-pill online" id="pill-autonomous"><span class="telemetry-dot"></span>ACTIVE</span>
+          </div>
+          <div class="telemetry-row" id="row-android" style="cursor:pointer;" title="Click to pair or manage Samsung Android Companion">
+            <span class="telemetry-label">Samsung Companion</span>
+            <span class="telemetry-pill offline" id="pill-android"><span class="telemetry-dot"></span>UNPAIRED</span>
+          </div>
+          <div class="telemetry-row">
+            <span class="telemetry-label">Gesture Control</span>
+            <span class="telemetry-pill offline" id="pill-gesture"><span class="telemetry-dot"></span>OFF</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Holographic Gesture Control Panel -->
+      <div class="audio-controls-box gesture-panel" id="gesturePanel">
+        <div class="section-title">
+          <span>Gesture Control</span>
+          <span id="gestureHandBadge" style="color: var(--text-muted); font-size: 9px;">NO HAND</span>
+        </div>
+
+        <div class="control-toggle">
+          <span>Gesture Mode (Camera)</span>
+          <label class="switch">
+            <input type="checkbox" id="gestureModeToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="control-toggle">
+          <span>Hand Cursor Control</span>
+          <label class="switch">
+            <input type="checkbox" id="gestureCursorToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="control-toggle">
+          <span>Camera Preview</span>
+          <label class="switch">
+            <input type="checkbox" id="gesturePreviewToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="control-toggle speed-control">
+          <span>Sensitivity</span>
+          <div class="speed-slider-group">
+            <input type="range" id="gestureSensSlider" min="0.5" max="2.0" value="1.0" step="0.1" class="speed-slider">
+            <span class="speed-value" id="gestureSensValue">1.0</span>
+          </div>
+        </div>
+
+        <div class="control-toggle speed-control">
+          <span>Cooldown (ms)</span>
+          <div class="speed-slider-group">
+            <input type="range" id="gestureCooldownSlider" min="300" max="2000" value="1000" step="100" class="speed-slider">
+            <span class="speed-value" id="gestureCooldownValue">1000</span>
+          </div>
+        </div>
+
+        <div class="gesture-readout" id="gestureReadout">
+          <span id="gestureNameText">NONE</span>
+          <span id="gestureConfText">0%</span>
+        </div>
+        <div class="gesture-last-action" id="gestureLastAction">Idle — toggle Gesture Mode to start webcam</div>
+      </div>
+
+      <!-- Mode Selector -->
+      <div>
+        <div class="section-title">
+          <span>Operating Mode</span>
+          <span id="activeModeBadge" style="color: var(--cyan);">NORMAL</span>
+        </div>
+        <div class="mode-grid" id="modeGrid">
+          <button class="mode-btn active" data-mode="normal">
+            <span>⚡ Normal</span>
+          </button>
+          <button class="mode-btn" data-mode="developer">
+            <span>💻 Developer</span>
+          </button>
+          <button class="mode-btn" data-mode="focus">
+            <span>🎯 Focus</span>
+          </button>
+          <button class="mode-btn" data-mode="research">
+            <span>🔍 Research</span>
+          </button>
+          <button class="mode-btn" data-mode="voice">
+            <span>🎙️ Voice</span>
+          </button>
+          <button class="mode-btn" data-mode="ambient">
+            <span>🌌 Ambient</span>
+          </button>
+          <button class="mode-btn" data-mode="executive">
+            <span>💼 Executive</span>
+          </button>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- Center Focal Stage: J.A.R.V.I.S. Concentric Reticle -->
+    <section class="center-reticle-stage">
+      <!-- Floating TO DO HUD Corner Widget -->
+      <aside class="floating-todo-hud" id="floatingTodoHud">
+        <div class="todo-hud-header">
+          <span>TO DO:</span>
+          <span class="todo-hud-count" id="todoHudCount">0</span>
+        </div>
+        <div class="todo-hud-list" id="todoHudList">
+          <div class="todo-hud-empty">All clear, Sir.</div>
+        </div>
+      </aside>
+
+      <!-- Optional Live Gesture Camera Preview Overlay -->
+      <div class="gesture-preview-overlay" id="gesturePreviewBox" style="display:none;">
+        <div class="todo-hud-header">
+          <span>OPTICAL HAND TRACK</span>
+          <span id="gestureFpsBadge" class="todo-hud-count">0 FPS</span>
+        </div>
+        <img id="gesturePreviewImg" alt="Hand Tracking Preview" class="gesture-preview-img" />
+      </div>
+
+      <!-- Brief Holographic Gesture Notification Toast -->
+      <div class="gesture-toast" id="gestureToast"></div>
+
+      <div class="reactor-container reactor-hero" id="arcReactorCore" title="Click to Toggle Voice Listening">
+        <svg class="jarvis-reticle-svg" viewBox="0 0 360 360" aria-label="J.A.R.V.I.S. Core">
+          <defs>
+            <radialGradient id="reticleGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="55%" stop-color="#00e5ff" stop-opacity="0.16" />
+              <stop offset="82%" stop-color="#00e5ff" stop-opacity="0.06" />
+              <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+            </radialGradient>
+            <filter id="cyanBloom" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="3.5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <circle cx="180" cy="180" r="172" fill="url(#reticleGlow)" />
+
+          <!-- Outer segmented cyan bezel -->
+          <g class="reticle-ring-outer" filter="url(#cyanBloom)">
+            <circle cx="180" cy="180" r="160" fill="none" stroke="#00e5ff" stroke-width="5" stroke-dasharray="180 28 110 24 140 30 90 28" stroke-linecap="butt" />
+            <circle cx="180" cy="180" r="151" fill="none" stroke="rgba(0, 229, 255, 0.45)" stroke-width="1.5" />
+          </g>
+
+          <!-- Radial tick marks ring -->
+          <g class="reticle-ticks">
+            <circle cx="180" cy="180" r="142" fill="none" stroke="rgba(0, 229, 255, 0.55)" stroke-width="10" stroke-dasharray="2 12.87" />
+          </g>
+
+          <!-- Thick translucent cyan data band -->
+          <g class="reticle-ring-mid">
+            <circle cx="180" cy="180" r="122" fill="none" stroke="rgba(0, 229, 255, 0.24)" stroke-width="18" stroke-dasharray="150 40 210 35" />
+            <circle cx="180" cy="180" r="131" fill="none" stroke="#00e5ff" stroke-width="3.5" stroke-dasharray="150 40 210 35" filter="url(#cyanBloom)" />
+          </g>
+
+          <!-- Amber secondary accent arc -->
+          <g class="reticle-ring-amber">
+            <circle cx="180" cy="180" r="106" fill="none" stroke="#eab308" stroke-width="3" stroke-dasharray="95 580" stroke-dashoffset="-140" />
+            <circle cx="180" cy="180" r="101" fill="none" stroke="rgba(234, 179, 8, 0.55)" stroke-width="1.5" stroke-dasharray="95 580" stroke-dashoffset="-140" />
+          </g>
+
+          <!-- Inner glowing core ring -->
+          <g class="reticle-ring-inner" filter="url(#cyanBloom)">
+            <circle cx="180" cy="180" r="92" fill="none" stroke="#00e5ff" stroke-width="4.5" stroke-dasharray="220 35 190 45" />
+            <circle cx="180" cy="180" r="84" fill="none" stroke="rgba(0, 229, 255, 0.5)" stroke-width="1.2" />
+          </g>
+        </svg>
+        <div class="reticle-wordmark">J.A.R.V.I.S.</div>
+      </div>
+
+      <div class="system-state-label" id="systemStateText">SYSTEM READY</div>
+      <canvas class="visualizer-canvas reticle-visualizer" id="audioVisualizer" width="320" height="36"></canvas>
+    </section>
+
+    <!-- Right Overlay: Borderless Livestream Chat -->
+    <main class="main-viewport livestream-overlay">
+      
+      <!-- Scrollable Message Feed -->
+      <section class="chat-scroll-feed" id="chatFeed">
+        
+        <!-- Welcome Message -->
+        <div class="msg-row jarvis">
+          <div class="msg-header">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            <span>J.A.R.V.I.S. // ONLINE</span>
+          </div>
+          <div class="msg-bubble">
+            Greetings, Sir. All holographic subsystems are online and running 100% locally via Ollama (qwen2.5:7b) with Kokoro neural voice (am_adam). How may I be of service today?
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Input Dock -->
+      <footer class="input-dock-container">
+        <div class="input-dock">
+          
+          <button class="dock-btn mic-btn" id="micBtn" title="Speak to J.A.R.V.I.S.">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              <line x1="12" y1="19" x2="12" y2="23"></line>
+              <line x1="8" y1="23" x2="16" y2="23"></line>
+            </svg>
+          </button>
+
+          <textarea 
+            class="prompt-textarea" 
+            id="promptInput" 
+            rows="1" 
+            placeholder="Ask J.A.R.V.I.S..."></textarea>
+
+          <div class="dock-actions">
+            <button class="dock-btn" id="phonePairBtn" title="Pair / Manage Android Phone">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="6" y="2" width="12" height="20" rx="2" ry="2"></rect>
+                <line x1="12" y1="18" x2="12.01" y2="18"></line>
+              </svg>
+            </button>
+
+            <button class="dock-btn" id="memoryBtn" title="Memory Inspector">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+              </svg>
+            </button>
+
+            <button class="dock-btn" id="resetBtn" title="Clear Conversation">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="1 4 1 10 7 10"></polyline>
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+              </svg>
+            </button>
+
+            <button class="dock-btn send-btn" id="sendBtn" title="Send (Enter)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Action Chips -->
+        <div class="quick-chips-bar">
+          <div class="quick-chip" data-query="Switch to Developer Mode and inspect the codebase">💻 Dev Mode</div>
+          <div class="quick-chip" data-query="Search the web for the latest advancements in AI agents">🔍 AI Research</div>
+          <div class="quick-chip" data-query="What is my system status and CPU/memory usage?">📊 System Health</div>
+          <div class="quick-chip" data-query="What do you know about me in memory?">🧠 Recall Memory</div>
+        </div>
+      </footer>
+
+      <!-- Memory Drawer -->
+      <div class="memory-drawer" id="memoryDrawer">
+        <div class="drawer-header">
+          <span class="drawer-title">🧠 PERSISTENT MEMORY</span>
+          <button class="win-btn" id="closeDrawerBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <div class="memory-list" id="memoryList">
+          <div style="font-size: 11px; color: var(--text-muted);">Loading memory store...</div>
+        </div>
+      </div>
+
+      <!-- Android Companion Pairing Drawer -->
+      <div class="memory-drawer" id="phoneDrawer">
+        <div class="drawer-header">
+          <span class="drawer-title">📱 ANDROID COMPANION</span>
+          <button class="win-btn" id="closePhoneDrawerBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <div class="memory-list" id="phoneDrawerBody" style="display:flex; flex-direction:column; gap:12px;">
+          <button id="generatePairBtn" style="padding:8px 12px; border-radius:8px; border:1px solid var(--border-cyan); background:var(--cyan-subtle); color:var(--cyan); font-weight:600; cursor:pointer;">
+            Generate Pairing Code &amp; QR
+          </button>
+          <div id="pairResultBox" style="display:none; flex-direction:column; gap:10px; padding:10px; border-radius:8px; border:1px solid var(--border-subtle); background:rgba(255,255,255,0.03);">
+            <div id="pairQrContainer" style="display:flex; justify-content:center; padding:8px; background:#fff; border-radius:8px;"></div>
+            <div style="text-align:center;">
+              <div style="font-size:11px; color:var(--text-muted);">6-DIGIT PAIRING CODE</div>
+              <div id="pairCodeText" style="font-size:24px; font-weight:700; letter-spacing:4px; color:var(--cyan); font-family:var(--font-mono);">------</div>
+            </div>
+            <div style="font-size:11px; color:var(--text-muted);">
+              Desktop URL: <code id="pairServerText">http://127.0.0.1:8899</code>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+              <span style="font-size:11px; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Token: <code id="pairTokenText"></code></span>
+              <button id="copyPairTokenBtn" style="padding:3px 8px; border-radius:6px; border:1px solid var(--border-subtle); background:transparent; color:#fff; cursor:pointer; font-size:11px;">Copy</button>
+            </div>
+          </div>
+          <div style="font-size:11px; color:var(--text-muted); font-weight:600; margin-top:4px;">PAIRED DEVICES</div>
+          <div id="pairedDevicesList" style="display:flex; flex-direction:column; gap:8px;">
+            <div style="font-size:11px; color:var(--text-muted);">Loading devices...</div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
