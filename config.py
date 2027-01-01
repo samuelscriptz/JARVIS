@@ -77,8 +77,8 @@ TLS_ENABLED: bool = _get("JARVIS_TLS_ENABLED", "false").lower() in ("true", "1",
 def check_required() -> list[str]:
     """Return a list of critical missing configuration items."""
     issues: list[str] = []
-    if not GEMINI_API_KEY:
-        issues.append("GEMINI_API_KEY is not set in .env")
+    if LLM_BACKEND != "ollama" and not GEMINI_API_KEY:
+        issues.append("GEMINI_API_KEY is not set in .env (or set JARVIS_LLM_BACKEND=ollama for local mode)")
     return issues
 
 

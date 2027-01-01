@@ -47,8 +47,9 @@ def handle_command(command: str, orchestrator: Orchestrator) -> bool:
             else:
                 terminal.print_warning(msg)
         else:
+            from core.modes import MODES
             terminal.print_info(f"Current mode: {orchestrator.modes.current.label}")
-            terminal.print_info("Available: normal, developer, focus, research, voice, ambient")
+            terminal.print_info(f"Available: {', '.join(MODES.keys())}")
 
     elif cmd == "/memory":
         mem = orchestrator.memory.recall()
@@ -76,7 +77,7 @@ def main() -> None:
         terminal.print_error("Configuration errors:")
         for issue in issues:
             terminal.print_error(f"  • {issue}")
-        terminal.print_info("Please update the .env file and try again.")
+        terminal.print_info("Please check your .env / local Ollama configuration and try again.")
         sys.exit(1)
 
     # ── Ensure workspace exists ────────────────────────────────
